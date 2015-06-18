@@ -1,0 +1,1 @@
+All philosophical rants about design and stuff go here.
