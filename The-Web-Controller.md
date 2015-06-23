@@ -3,7 +3,7 @@
 
 The Web Controller is a delegated piece of execution code, implemented by a
 developer that uses the Web Framework, to be called by the Servlet Dispatcher,
-when it thinks it must be executed.
+when it must be executed.
 
 ## Anatomy of a Web Controller
 
@@ -11,6 +11,8 @@ To create a Web Controller, two requirements must be met:
 
 - The class must extend `WebController`.
 - The class must be annotated with `@UrlPathController`.
+- The class must not have a constructor, or if it is necessary, it must be a 
+**no-argument constructor**.
 
 This way, the class is indicating to the Web Framework that it will fulfill its
 role as a HTTP request handler to be delegated upon, and will handle those
@@ -27,7 +29,7 @@ public class DateController extends WebController {
 }
 ```
 
-#### Extending from the Web Controller
+#### Extending `WebController`
 
 The fact that a Web Controller must extend from `WebController` may be seen as a
 bad decision, as it forces the developer to take into account the `WebController`
@@ -114,7 +116,7 @@ import edu.webframework.annotations.*;
 public class ArticlesController extends WebController {
 
     @HttpMethod(type = HttpMethodType.GET)
-    public void getArticle(@HttpRequestParameter(name="year", fromUrl=true) String year, 
+    public void getArticles(@HttpRequestParameter(name="year", fromUrl=true) String year, 
             HttpRequestParameter(name="month", fromUrl=true) String month) {
         // ...
     }
@@ -124,6 +126,46 @@ public class ArticlesController extends WebController {
 
 The argument `fromUrl` is required to indicate the servlet dispatcher where to
 obtain the value from.
+
+### Handling multiple HTTP methods for the same URL end-point
+
+To support the same HTTP method for different kinds of action for the same URL
+path, Web Framework allows to specify what I call "actions", names to specify
+different class methods that will handle the same HTTP method through the field
+`action` inside annotation `@HttpMethod`.
+
+```java
+import edu.webframework.WebController;
+import edu.webframework.annotations.*;
+
+@UrlPathController(path = "/articles/{year}/{month}")
+public class ArticlesController extends WebController {
+
+    @HttpMethod(type = HttpMethodType.GET, action = "getArticleXml")
+    public void getArticleListXml(@HttpRequestParameter(name="year", fromUrl=true) String year, 
+            HttpRequestParameter(name="month", fromUrl=true) String month) {
+        // ...
+    }
+
+    @HttpMethod(type = HttpMethodType.GET, action = "getArticleJson")
+    public void getArticleListJson(@HttpRequestParameter(name="year", fromUrl=true) String year, 
+            HttpRequestParameter(name="month", fromUrl=true) String month) {
+        // ...
+    }
+
+}
+```
+
+As you can see in this example, the controller maps two methods to the same HTTP
+method, but each annotation has a different `action` that identifies which one
+must be called by the servlet dispatcher.
+
+From the client side, if you need to call any of both methods, you have to add
+the parameter `_action_` in the HTTP request to be done.
+
+Following the previous example, if you want a list of articles in JSON format,
+from June 2015, you will have to make this kind of request:
+`/articles/2015/06?_action_=getArticleJson`
 
 ### Requiring Services from a WebController
 
@@ -152,6 +194,24 @@ public class ArticlesController extends WebController {
     // ...
 
 }
+```
+
+## Registering the Service
+
+To register a web controller to be used by the Web Framework, it has to be
+declared in the `web.xml`, inside the context parameter `web controllers`.
+
+To add multiple web controllers, they have to be separated by comma.
+
+```xml
+<context-param>
+    <param-name>webcontrollers</param-name>
+    <param-value>
+        IndexController,
+        CatalogController,
+        UserDashboardController
+    </param-value>
+</context-param>
 ```
 
 ## Life cycle of the Web Controller

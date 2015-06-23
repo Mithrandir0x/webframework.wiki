@@ -41,6 +41,7 @@ used to fill those "gaps" of execution, mentioned before.
 ## Articles about IoC and dependency injection
 
 [Inversion of Control Containers and the Dependency Injection pattern][2]
+
 [InversionOfControl][3]
 
 [1]: http://docs.spring.io/spring/docs/current/spring-framework-reference/html/mvc.html
