@@ -127,6 +127,86 @@ public class ArticlesController extends WebController {
 The argument `fromUrl` is required to indicate the servlet dispatcher where to
 obtain the value from.
 
+### Automatic type-casting controller's method arguments
+
+With the introduction of version `1.1`, WebFramework is able to cast request
+parameters or URL parameters values to the type's argument where it will be
+available such value.
+
+Let's take a look:
+
+```java
+@HttpMethod(type = HttpMethodType.POST)
+public void addTemperatureDegrees(@HttpRequestParameter(name="temperature") Float temperature) {
+}
+```
+
+As you see, the parameter `temperature` is obtained from the request's parameter,
+as a `String`, and then casted to `Float`.
+
+As for now, there are several primitive types supported:
+
+- `String`
+- `Integer`
+- `Long`
+- `Float`
+- `Double`
+
+Although I am using "primitive" to refer as these types, any method argument
+**must not** be a [Java Primitive][1]. This is required because Java does not
+allow dynamic instantiation of Java primitive classes, and I also didn't want
+to rely on Java's autoboxing, as I wanted to perform type verifications when
+parsing `String` to any primitive type.
+
+WebFramework also supports `List`s, and objects that follow the [Bean standard][2],
+though with certain restrictions.
+
+> **`List`s of primitives, as method arguments, are supported.**
+>
+> ```java
+> @HttpMethod(type = HttpMethodType.GET)
+> public void method(@HttpRequestParameter(name="numbers") List<Integer> numbers) {}
+> ```
+
+> **`List`s of primitives, as fields of a class, are supported.**
+>
+> ```java
+> class Bean implements Serializable {
+>     List<Integer> numbers;
+>     // Getters and setters
+> }
+> 
+> @HttpMethod(type = HttpMethodType.GET)
+> public void method(@HttpRequestParameter(name="numbers") Bean bean) {}
+> ```
+
+> **`List`s of objects, as method arguments, are _NOT_ supported.**
+>
+> ```java
+> class Bean implements Serializable {
+>     List<Integer> numbers;
+>     // Getters and setters
+> }
+> 
+> @HttpMethod(type = HttpMethodType.GET)
+> public void method(@HttpRequestParameter(name="beans") List<Bean> beans) {}
+> ```
+
+> **`Object`s, as field of a class, are _NOT_ supported.**
+>
+> ```java
+> class Bean implements Serializable {
+>     List<Bean> moreBeans;
+>     // Getters and setters
+> }
+> 
+> @HttpMethod(type = HttpMethodType.GET)
+> public void method(@HttpRequestParameter(name="bean") Bean bean) {}
+> ```
+
+This is because finding a nice way to express a list of objects from request
+parameters is not an easy task.
+
 ### Handling multiple HTTP methods for the same URL end-point
 
 To support the same HTTP method for different kinds of action for the same URL
@@ -224,3 +304,6 @@ to the controller, and references to the services the controller may be using.
 Next, the dispatcher will look for the method mapped to the HTTP method, and
 try to execute it, supplying those arguments defined in the method from the
 request's arguments or the URL.
+
+[1]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html
+[2]: http://stackoverflow.com/questions/3295496/what-is-a-javabean-exactly
