@@ -6,4 +6,4 @@ The aim of this library is to have a minimalistic approach to an implementation 
 Spring's architecture, and provide the required tools to create a web application
 where the user can decouple all the routing stuff from the business logic.
 
-#### Current version: [`1.0`](https://github.com/Mithrandir0x/webframework/releases/tag/v1.0)
+#### Current version: [`1.1`](https://github.com/Mithrandir0x/webframework/releases/tag/v1.1)
